@@ -1,7 +1,7 @@
-# DingDong Track-B: Isolated Patch-Only Engine Launcher Design
+# DingDong Core Engine: Isolated Patch-Only ×10 Engine Launcher Design
 
-**Status:** Track-B Optional Power-User Engine Architecture (Hardened Public Design)  
-**Scope:** Enables optional engine-level memory/threading rules (`SparseWorldMap`, `TileData<T>.SetLength` reuse, streaming `TagIO`/`WorldIO`, parallel phase scheduling) **without ever mutating the Steam `tModLoader` directory and without redistributing a single byte of Re-Logic or third-party proprietary binaries**.
+**Status:** Required ×10 (`28000×7200`) Core Engine Architecture (Hardened Public Design)  
+**Scope:** Enables the required engine-level memory and threading rules (`SparseWorldMap`, `TileData<T>.SetLength` reuse, streaming `TagIO`/`WorldIO`, parallel phase scheduling) for ×10 (`28000×7200`) continental worlds **without ever mutating the Steam `tModLoader` directory and without redistributing a single byte of Re-Logic or third-party proprietary binaries**.
 
 ---
 
@@ -13,13 +13,13 @@
 | **0 Steam directory mutation** | `CoreBuild.Build` enforces `!(SamePath(outDir, steamDir) \|\| IsUnder(outDir, steamDir) \|\| IsUnder(steamDir, outDir))` and opens the Steam `tModLoader.dll` read-only (`InMemory = true, ReadWrite = false`), re-verifying its SHA-256 and UTC timestamp post-build. |
 | **Exact pin & structural self-check** | Build aborts unless input `tModLoader.dll` matches pinned `informationalVersion`, `bytes`, and `sha256`, and `IlDiff.Compare` confirms 0 unexpected and 0 missing IL changes outside enabled rules. |
 | **HTTPS-only verified supply chain** | Launcher fetches manifests and patch kits exclusively over TLS 1.2+/HTTPS (GitHub Releases) and verifies SHA-256 checksums (+ detached signature) before executing any step. |
-| **Zero-risk instant rollback** | Because Steam's `tModLoader` folder is untouched, launching Track-A via Steam is always a working fallback. Uninstalling Track-B is a single directory delete. |
+| **Zero-risk instant rollback** | Because Steam's `tModLoader` folder is untouched, your vanilla Steam `tModLoader` installation remains completely clean for non-DingDong play. Uninstalling DingDong Core Engine is a single directory delete. |
 
 ---
 
 ## 2. Isolated Directory Layout (Cross-Platform)
 
-Track-B writes **exclusively** inside a user-scoped application data root — never inside `steamapps/common/tModLoader` and never requiring Administrator/root elevation:
+DingDong Core Engine writes **exclusively** inside a user-scoped application data root — never inside `steamapps/common/tModLoader` and never requiring Administrator/root elevation:
 
 - **Windows:**
   ```text
@@ -71,18 +71,18 @@ Track-B writes **exclusively** inside a user-scoped application data root — ne
 3. **Local Stock tML Pin Check & Local Build:**
    - Read `<steamDir>/tModLoader.dll` in read-only mode; compute SHA-256, byte size, and `FileVersionInfo.ProductVersion`.
    - **If Steam updated tModLoader ahead of `rules.json`:** Do **not** force-patch or corrupt anything. Display a clear bilingual notice:
-     > *"Steam updated tModLoader to `<new-ver>`. Track-B patch rules are pinned to `<pinned-ver>`. Launching standard Steam tModLoader (Track-A) safely until updated Track-B rules are published."*
+     > *"Steam updated tModLoader to `<new-ver>`. DingDong Core Engine patch rules are pinned to `<pinned-ver>`. Refusing to force-patch an unverified build; wait for updated pinned rules before launching your ×10 DingDong world."*
    - **If pin matches and `profiles/<ver>-<sha>/core-manifest.json` already passes SHA-256 check:** Reuse cached profile immediately (zero rebuild latency).
    - **Otherwise:** Invoke `DingDongCore build --steam <steamDir> --out <profileDir> --rules <rules.json> --launchable`. `IlDiff.Compare` must report `0 unexpected, 0 missing` or the output binary is deleted automatically.
 4. **Launch Isolated Runtime:**
-   - Spawn `<steamDir>/dotnet/dotnet` (or `dotnet.exe` on Windows) with `WorkingDirectory = <profileDir>`, passing `tModLoader.dll` plus user arguments and optional 16 GB GC env vars (`DOTNET_gcServer=0`, `DOTNET_GCConserveMemory=5`, `DOTNET_GCRetainVM=0`).
-   - Shares the user's normal tModLoader `Mods/` and `ModConfigs/` (or optional `-tmlsavedirectory` profile isolation flag).
+   - Spawn `<steamDir>/dotnet/dotnet` (or `dotnet.exe` on Windows) with `WorkingDirectory = <profileDir>`, passing `tModLoader.dll` plus user arguments and 16 GB GC tuning env vars (`DOTNET_gcServer=0`, `DOTNET_GCConserveMemory=5`, `DOTNET_GCRetainVM=0`).
+   - Shares the user's normal tModLoader `Mods/` and `ModConfigs/` (or explicit `-tmlsavedirectory` profile isolation flag).
 
 ---
 
-## 4. Red-Team Security & Stability Hardening (Implemented in `core-trackb/`)
+## 4. Red-Team Security & Stability Hardening (Implemented in `runtime/` & `tool/`)
 
-All three Red-Team core defects identified during the security & platform audit are resolved in `core-trackb/`:
+All three Red-Team core defects identified during the security & platform audit are resolved in `runtime/` and `tool/`:
 
 1. **Cross-Platform Fatal Abort Guard (`runtime/CoreSessionSafety.cs`):**
    - `kernel32.dll!TerminateProcess` is strictly guarded behind `OperatingSystem.IsWindows()`.
@@ -98,6 +98,6 @@ All three Red-Team core defects identified during the security & platform audit 
 
 ## 5. Clean Rollback & Uninstall Contract
 
-- **Switch back to Stock Track-A immediately:** Launch tModLoader normally from Steam. Zero files inside `steamapps/common/tModLoader` were ever altered.
+- **Return to Clean Steam tModLoader Immediately:** Launch tModLoader normally from Steam for non-DingDong playthroughs. Zero files inside `steamapps/common/tModLoader` were ever altered.
 - **Keep old profile fallback:** Previous `<tml-version>-<short-sha>` directories remain untouched until pruned (keep last 2 profiles).
 - **Complete Uninstall:** Delete `%LOCALAPPDATA%\DingDongEngine` (Windows) or `~/.local/share/DingDongEngine` (Linux/Steam Deck). No registry edits, no Steam file verification required, no world/character save side effects.

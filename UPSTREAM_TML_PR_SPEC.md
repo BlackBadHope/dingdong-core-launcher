@@ -2,7 +2,7 @@
 
 **Target Repository:** `tModLoader/tModLoader` (MIT-licensed patch layer)  
 **Authoring Basis:** 100% original cleanroom C# design; **zero Re-Logic proprietary code** is copied, embedded, or redistributed.  
-**Goal:** Deliver two self-contained, opt-out-safe engine memory optimizations to upstream tModLoader that reduce Large Object Heap (LOH) fragmentation and eliminate transient 2× peak RAM spikes during world loading and world switching — benefiting both Vanilla Large worlds and oversized modded worlds.
+**Goal:** Deliver two self-contained, opt-out-safe engine memory optimizations to upstream tModLoader that reduce Large Object Heap (LOH) fragmentation and eliminate transient 2× peak RAM spikes during world loading and world switching — benefiting both standard tModLoader worlds and ×10 (`28,000 × 7,200`) continental modded worlds.
 
 ---
 
@@ -38,7 +38,7 @@ internal sealed class SparseWorldMapStorage
 **Why 128 × 128 chunks (64 KiB)?**
 - `16,384 × 4 B = 65,536 B` (+ ~24 B array header) is strictly **below the .NET 85,000 B LOH threshold**, so every tile chunk lives on the compacting Small Object Heap (SOH) with **zero LOH fragmentation**.
 - Power-of-two shift/mask indexing (`x >> 7`, `x & 127`) keeps hot-path `Get`/`Set` branch-minimal and JIT-inlinable.
-- The outer pointer table `_chunks` is tiny (`ChunksX * ChunksY * 8 B`: ~10 KiB for Vanilla Large; ~102 KiB for 28,000 × 7,200).
+- The outer pointer table `_chunks` is tiny (`ChunksX * ChunksY * 8 B`: ~10 KiB for standard `8,400 × 2,400` worlds; ~102 KiB for ×10 `28,000 × 7,200` continental worlds).
 
 ### 1.3 API Parity & Concurrency Invariants
 Every public/internal `WorldMap` operation delegates to `SparseWorldMapStorage` with identical observable semantics:
@@ -55,7 +55,7 @@ Every public/internal `WorldMap` operation delegates to `SparseWorldMapStorage` 
 | `IsRevealed(int x, int y)` | Returns `false` if chunk is `null`; otherwise `tile.Light > 0`. |
 | `Clear()` | `Array.Clear(_chunks)` and `Volatile.Write(ref _allocatedChunks, 0)` — returns all chunk memory to GC immediately. |
 | `ClearEdges()` | Iterates only border chunks within `WorldMap.BlackEdgeWidth`, skipping `null` chunks in `O(1)`. |
-| `IsRegionBlank` / `HasRevealedInRect` | Optional internal helpers enabling `O(1)` chunk skips during map rendering/serialization. |
+| `IsRegionBlank` / `HasRevealedInRect` | Internal helpers enabling `O(1)` chunk skips during map rendering/serialization. |
 
 **Lock-Free Concurrent Allocation (`AllocateChunk`):**
 Because `LightingEngine.ExportToMiniMap` writes map tiles concurrently via `Parallel.For`, chunk creation uses `Interlocked.CompareExchange(ref _chunks[ci], created, null)` paired with `Volatile.Read` on all readers:
@@ -65,7 +65,7 @@ Because `LightingEngine.ExportToMiniMap` writes map tiles concurrently via `Para
 
 ### 1.4 Mod Compatibility & Opt-Out
 - Public signature of `Terraria.Map.WorldMap` is 100% unchanged.
-- An optional environment killswitch or config flag (e.g., `TML_SPARSE_WORLDMAP=0`) can retain the legacy dense `MapTile[,]` allocation for diagnostic A/B testing or rare reflection-based mods accessing private `_tiles`.
+- A diagnostic environment killswitch or config flag (e.g., `TML_SPARSE_WORLDMAP=0`) can retain the legacy dense `MapTile[,]` allocation for diagnostic A/B testing or rare reflection-based mods accessing private `_tiles`.
 - Note for mod reflection: mods using `WorldMap[x, y]` / `SetTile` / `IsRevealed` work transparently; upstream PR notes should document the deprecation of reflecting on private `WorldMap._tiles`.
 
 ---
@@ -116,10 +116,8 @@ internal static void SetLength(uint len)
 
 | World Size | Tile Count | Dense `WorldMap` (LOH) | Sparse `WorldMap` (5% / 25% explored, SOH) | `TileData<T>` Peak Overlap Saved on Reload (~22–28 B/tile across vanilla+modded structs) |
 |---|---|---|---|---|
-| **Vanilla Large** (`8,400 × 2,400`) | 20.16 M | 80.6 MiB (LOH) | ~4.2 MiB / ~20.2 MiB (SOH) | **~440 – 560 MiB** avoided 2× spike |
-| **x4 Continental** (`16,800 × 4,800`) | 80.64 M | 322.6 MiB (LOH) | ~16.2 MiB / ~80.7 MiB (SOH) | **~1.7 – 2.2 GiB** avoided 2× spike |
-| **x6 Continental** (`20,580 × 5,880`) | 121.01 M | 484.0 MiB (LOH) | ~24.3 MiB / ~121.1 MiB (SOH) | **~2.6 – 3.3 GiB** avoided 2× spike |
-| **x10 Continental** (`28,000 × 7,200`) | 201.60 M | 806.4 MiB (LOH) | ~40.4 MiB / ~201.7 MiB (SOH) | **~4.3 – 5.5 GiB** avoided 2× spike |
+| **Standard Baseline** (`8,400 × 2,400`) | 20.16 M | 80.6 MiB (LOH) | ~4.2 MiB / ~20.2 MiB (SOH) | **~440 – 560 MiB** avoided 2× spike |
+| **×10 Continental (DingDong)** (`28,000 × 7,200`) | 201.60 M | 806.4 MiB (LOH) | ~40.4 MiB / ~201.7 MiB (SOH) | **~4.3 – 5.5 GiB** avoided 2× spike |
 
 *(Estimates exclude secondary savings from eliminating LOH fragmentation pauses on GC Gen2 collections.)*
 
@@ -136,7 +134,7 @@ internal static void SetLength(uint len)
 2. **Concurrency Stress Test:**
    - Run `Parallel.For` across 16 threads calling `UpdateLighting` and `Get` over overlapping chunk boundaries; assert zero exceptions, exact final tile values, and `AllocatedChunkCount == expectedUniqueChunks`.
 3. **Map Save/Load Round-Trip:**
-   - Generate and explore a Vanilla Large world, save `.map`, reload with sparse enabled vs disabled, verify SHA-256 / tile-by-tile equality.
+   - Generate and explore a test world (`8,400 × 2,400` and ×10 `28,000 × 7,200`), save `.map`, reload with sparse enabled vs disabled, verify SHA-256 / tile-by-tile equality.
 4. **Unit & Memory Tests (`TileData<T>.SetLength`):**
    - Call `SetLength(N)` → write non-zero sentinel at index `5` → call `SetLength(N)` again → assert `ReferenceEquals(arrBefore, arrAfter)` is `true` and index `5` is zeroed (`ClearEverything`).
    - Call `SetLength(2 * N)` → assert new array allocated, old handle freed, and peak private bytes during transition does not exceed `~1.1×` target size (verified via `GC.GetTotalMemory(true)` + `Process.PrivateMemorySize64`).

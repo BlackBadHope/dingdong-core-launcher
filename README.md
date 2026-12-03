@@ -1,15 +1,22 @@
-# DingDong Core Engine & Isolated Patcher (`Track B`)
+# DingDong Core Engine — Required ×10 (`28000×7200`) Continental Engine for DingDong: Continental Overhaul
 
-**Optional, patch-only, 100% open-source (MIT) Mono.Cecil engine patcher for ×10 Continental Worlds, RAM optimization, and multi-threaded phase scheduling on tModLoader (`2026.10.3.1+`).**
+**Required, patch-only, 100% open-source (MIT) Mono.Cecil engine patcher & runtime library powering ×10 (`28000×7200`) Continental Worlds, RAM optimization, and multi-threaded phase scheduling on tModLoader (`2026.10.3.1+`).**
 
-> **Looking to just play?** For 90% of players who want 1-click installation on standard Steam tModLoader with zero extra tools, use **Track A** instead:
-> **[BlackBadHope/dingdong-continental-overhaul](https://github.com/BlackBadHope/dingdong-continental-overhaul)**
+> **Modpack Repository:** Install the 72-mod content pack from **[BlackBadHope/dingdong-continental-overhaul](https://github.com/BlackBadHope/dingdong-continental-overhaul)** and run it with **DingDong Core Engine** (this repository).
 
 ---
 
-## What Is DingDong Core?
+## The ×10-Only Mod Doctrine
 
-**DingDong Core** (`Track B`) is an optional power-user engine patch kit and runtime support library designed for ultra-large continental worlds (`×4` to `×10`) and heavy modpacks on 16 GB+ machines:
+- **All DingDong worlds are ×10 (`28000×7200`) and ONLY ×10.** There is no smaller world mode. Every biome, continent, dungeon, and progression arc in **DingDong: Continental Overhaul** is engineered exclusively for `28000×7200` continental scale.
+- **DingDong Core Engine is MANDATORY for all DingDong playthroughs.** Running the full 72-mod **DingDong: Continental Overhaul** on `28000×7200` worlds requires engine-level memory and threading primitives (`SparseWorldMap`, `TileData<T>.SetLength` in-place reuse, streaming `TagIO`/`WorldIO`, and multi-threaded tick phase scheduling) that stock tModLoader does not yet ship upstream.
+- **Why Is DingDong Core Engine Hosted Separately From Steam Workshop?**
+  - **Steam Workshop & Re-Logic Legal Compliance — it is a mandatory core engine dependency, never a secondary add-on.**
+  - Steam Workshop mods cannot distribute engine binaries or patch `tModLoader.dll`. To maintain 100% compliance with Re-Logic and Steam rules, **DingDong Core Engine** is published here as a standalone, MIT-licensed, patch-only source tool distributing **0 Re-Logic bytes**, running in an isolated `%LOCALAPPDATA%\DingDongEngine\` copy so Steam updates never overwrite your engine profile and your Steam `tModLoader` directory is never modified.
+
+---
+
+## Core Engine Guarantees & Capabilities
 
 - **Zero Re-Logic Bytes Distributed:** This repository contains **only** original, MIT-licensed C# source code (`tool/`, `runtime/`) and declarative patch rules (`rules.json`). No Terraria, tModLoader, FNA, or Re-Logic binaries (`.dll`, `.exe`, `.tmod`, `.xnb`) are ever included or redistributed. Patching runs locally against your own Steam-installed `tModLoader.dll`.
 - **Strictly Isolated From Steam:** The patcher enforces path isolation (`CoreBuild.cs`) and reads Steam's `tModLoader.dll` strictly read-only, writing patched launchable profiles exclusively to a user-scoped directory (`%LOCALAPPDATA%\DingDongEngine\` on Windows, `~/.local/share/DingDongEngine/` on Linux/Steam Deck, `~/Library/Application Support/DingDongEngine/` on macOS). Your Steam `tModLoader` installation is never modified.
@@ -17,7 +24,7 @@
   - Native .NET 8 `Directory.CreateSymbolicLink` (zero `cmd.exe` shell calls or command injection surface).
   - Windows-only Win32 calls (`kernel32.dll!TerminateProcess`) guarded behind `OperatingSystem.IsWindows()`, with managed `Process.Kill()` / `Environment.FailFast()` fallback on Linux/macOS.
 - **Fail-Safe Allowlist for Unknown Mods:** Multi-threaded projectile/NPC update phases (`runtime/CorePhases.cs`) enforce an audited mod allowlist. Any unknown/unaudited mod added by a player is automatically routed to the safe sequential lane instead of risking concurrent collection corruption.
-- **Engine Memory & Threading Optimizations:**
+- **Engine Memory & Threading Optimizations for ×10 (`28000×7200`):**
   - `SparseWorldMapStorage`: Chunked 128×128 (64 KiB SOH) sparse backing store for `WorldMap`, eliminating Large Object Heap (LOH) fragmentation.
   - `TileData<T>.SetLength` in-place reuse & peak-overlap elimination on world reload/switch.
   - Streaming `TagIO`/`WorldIO` & parallel phase scheduling rules (`rules.json`).
@@ -26,7 +33,7 @@
 
 ## Architecture & Upstream Specifications
 
-- **[ISOLATED_LAUNCHER_DESIGN.md](./ISOLATED_LAUNCHER_DESIGN.md)** — Full isolated profile directory layout, HTTPS verification flow, pin-check fallback to Track A on Steam updates, and rollback/uninstall contract.
+- **[ISOLATED_LAUNCHER_DESIGN.md](./ISOLATED_LAUNCHER_DESIGN.md)** — Full isolated profile directory layout, HTTPS verification flow, pin-check safety on Steam updates, and rollback/uninstall contract.
 - **[UPSTREAM_TML_PR_SPEC.md](./UPSTREAM_TML_PR_SPEC.md)** — Cleanroom upstream pull-request specifications for `tModLoader/tModLoader` (`SparseWorldMapStorage`, `TileData<T>.SetLength` reuse, and streaming `TagIO` proposals).
 
 ---
@@ -76,16 +83,20 @@ Terraria and tModLoader are trademarks/property of Re-Logic and the tModLoader t
 
 ## Русский (RU)
 
-### Что такое DingDong Core (`Track B`)?
+### Что такое DingDong Core Engine?
 
-**DingDong Core** — это опциональный открытый (MIT) движковый патчер на базе `Mono.Cecil` для гигантских континентальных миров (`×4`–`×10`), оптимизации ОЗУ и многопоточного планирования фаз в **tModLoader (`2026.10.3.1+`)**.
+**DingDong Core Engine** — это **обязательный** открытый (MIT) движковый патчер и рантайм на базе `Mono.Cecil` для запуска полной 72-модовой сборки **DingDong: Continental Overhaul** в континентальных мирах **×10 (`28000×7200`)** на **tModLoader (`2026.10.3.1+`)**.
 
-> **Хотите просто играть без лишних шагов?** Для 90% игроков рекомендуется **Track A** — установка в 1 клик поверх обычного Steam tModLoader:
-> **[BlackBadHope/dingdong-continental-overhaul](https://github.com/BlackBadHope/dingdong-continental-overhaul)**
+> **Репозиторий модпака:** установите 72-модовую сборку из **[BlackBadHope/dingdong-continental-overhaul](https://github.com/BlackBadHope/dingdong-continental-overhaul)** и запускайте её через **DingDong Core Engine** (этот репозиторий).
+
+### Доктрина «Только ×10»
+- **Все миры DingDong имеют размер ×10 (`28000×7200`) и ТОЛЬКО ×10.** Никаких уменьшенных режимов мира не существует.
+- **DingDong Core Engine — обязательное ядро движка, а не дополнительная надстройка.** Для стабильной работы 72 модов на карте `28000×7200` требуются `SparseWorldMap`, переиспользование `TileData<T>`, потоковый `TagIO` и многопоточный тик.
+- **Почему движок вынесен в отдельный репозиторий GitHub, а не в Steam Workshop?** Исключительно ради соблюдения правил Steam Workshop и лицензии Re-Logic: это открытый (MIT) патчер с **0 байт кода Re-Logic**, работающий в изолированной копии `%LOCALAPPDATA%\DingDongEngine\`, чтобы обновления Steam никогда его не перезаписывали и не затрагивали оригинальную папку `tModLoader`.
 
 ### Ключевые гарантии безопасности
 - **Ноль байт кода Re-Logic:** в репозитории только исходный код патчера (`tool/`), рантайма (`runtime/`) и правила (`rules.json`). Никаких `.dll`, `.exe`, `.tmod` или `.xnb` из Terraria/tModLoader. Патчинг выполняется локально над вашей собственной лицензионной копией из Steam.
-- **Полная изоляция от папки Steam:** папка Steam `tModLoader` открывается строго на чтение и никогда не изменяется. Профили создаются исключительно в пользовательской директории (`%LOCALAPPDATA%\DingDongEngine\` на Windows, `~/.local/share/DingDongEngine/` на Linux/Steam Deck). Для отката достаточно просто запустить tModLoader из Steam.
+- **Полная изоляция от папки Steam:** папка Steam `tModLoader` открывается строго на чтение и никогда не изменяется. Профили создаются исключительно в пользовательской директории (`%LOCALAPPDATA%\DingDongEngine\` на Windows, `~/.local/share/DingDongEngine/` на Linux/Steam Deck).
 - **Кроссплатформенная защита (Windows / Linux / macOS):** нативные симлинки `.NET 8` без вызовов `cmd.exe`, а Win32-вызовы строго изолированы под `OperatingSystem.IsWindows()`.
 - **Безопасный Allowlist для сторонних модов:** любые неизвестные/неаудированные моды автоматически отправляются в безопасную последовательную очередь (`CorePhases.cs`), исключая гонки данных.
 
