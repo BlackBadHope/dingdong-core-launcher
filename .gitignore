@@ -1,0 +1,23 @@
+# Build outputs
+bin/
+obj/
+
+# Visual Studio / IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Binaries & Terraria / tModLoader artifacts (never commit)
+*.tmod
+*.dll
+*.exe
+*.pdb
+*.xnb
+
+# OS files
+.DS_Store
+Thumbs.db

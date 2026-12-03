@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Support code of the Ding Dong core. It is compiled against the ordinary tModLoader.dll and then merged by the
+       DingDongCore tool into the rewritten copy (namespace DingDongCore); it is never loaded as a file of its own.
+       It may use only assemblies the core already references and no generic types or methods of its own. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <LangVersion>12</LangVersion>
+    <AssemblyName>DingDongCore.Runtime</AssemblyName>
+    <RootNamespace>DingDongCore</RootNamespace>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Deterministic>true</Deterministic>
+    <DebugType>none</DebugType>
+    <NoWarn>MSB3277;CS1701;CS1702</NoWarn>
+    <TmlDir Condition="'$(TmlDir)' == ''">$(TMODLOADER_DIR)</TmlDir>
+    <TmlDir Condition="'$(TmlDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\tModLoader</TmlDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="tModLoader"><HintPath>$(TmlDir)\tModLoader.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="FNA"><HintPath>$(TmlDir)\Libraries\FNA\1.0.0\FNA.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="log4net"><HintPath>$(TmlDir)\Libraries\log4net\2.0.8.0\log4net.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="ReLogic"><HintPath>$(TmlDir)\Libraries\ReLogic\1.0.0\ReLogic.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>
