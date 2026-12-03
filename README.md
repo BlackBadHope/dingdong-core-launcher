@@ -1,6 +1,7 @@
 # DingDong Core Engine — Required ×10 (`28000×7200`) Continental Engine for DingDong: Continental Overhaul
 
 > **Steam Workshop Mod:** [https://steamcommunity.com/sharedfiles/filedetails/?id=3849929136](https://steamcommunity.com/sharedfiles/filedetails/?id=3849929136) (`ID: 3849929136`)
+> **1-Click 72-Mod Steam Collection (Subscribe to All):** [https://steamcommunity.com/sharedfiles/filedetails/?id=3849932230](https://steamcommunity.com/sharedfiles/filedetails/?id=3849932230) (`ID: 3849932230`)
 
 
 **Required, patch-only, 100% open-source (MIT) Mono.Cecil engine patcher & runtime library powering ×10 (`28000×7200`) Continental Worlds, RAM optimization, and multi-threaded phase scheduling on tModLoader (`2026.10.3.1+`).**
