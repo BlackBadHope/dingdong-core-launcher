@@ -13,7 +13,7 @@
 ## The ×10-Only Mod Doctrine
 
 - **All DingDong worlds are ×10 (`28000×7200`) and ONLY ×10.** There is no smaller world mode. Every biome, continent, dungeon, and progression arc in **DingDong: Continental Overhaul** is engineered exclusively for `28000×7200` continental scale.
-- **DingDong Core Engine is MANDATORY for all DingDong playthroughs.** Running the full 72-mod **DingDong: Continental Overhaul** on `28000×7200` worlds requires engine-level memory and threading primitives (`SparseWorldMap`, `TileData<T>.SetLength` in-place reuse, streaming `TagIO`/`WorldIO`, and multi-threaded tick phase scheduling) that stock tModLoader does not yet ship upstream.
+- **DingDong Core Engine is MANDATORY for all DingDong playthroughs.** Running the full 72-mod **DingDong: Continental Overhaul** on `28000×7200` worlds requires engine-level memory and threading primitives (`SparseWorldMap`, `TileData<T>.SetLength` in-place reuse, streaming `streaming save`/`WorldIO`, and multi-threaded tick phase scheduling) that stock tModLoader does not yet ship upstream.
 - **Why Is DingDong Core Engine Hosted Separately From Steam Workshop?**
   - **Steam Workshop & Re-Logic Legal Compliance — it is a mandatory core engine dependency, never a secondary add-on.**
   - Steam Workshop mods cannot distribute engine binaries or patch `tModLoader.dll`. To maintain 100% compliance with Re-Logic and Steam rules, **DingDong Core Engine** is published here as a standalone, MIT-licensed, patch-only source tool distributing **0 Re-Logic bytes**, running in an isolated `%LOCALAPPDATA%\DingDongEngine\` copy so Steam updates never overwrite your engine profile and your Steam `tModLoader` directory is never modified.
@@ -31,14 +31,14 @@
 - **Engine Memory & Threading Optimizations for ×10 (`28000×7200`):**
   - `SparseWorldMapStorage`: Chunked 128×128 (64 KiB SOH) sparse backing store for `WorldMap`, eliminating Large Object Heap (LOH) fragmentation.
   - `TileData<T>.SetLength` in-place reuse & peak-overlap elimination on world reload/switch.
-  - Streaming `TagIO`/`WorldIO` & parallel phase scheduling rules (`rules.json`).
+  - Streaming `streaming save`/`WorldIO` & parallel phase scheduling rules (`rules.json`).
 
 ---
 
 ## Architecture & Upstream Specifications
 
 - **[ISOLATED_LAUNCHER_DESIGN.md](./ISOLATED_LAUNCHER_DESIGN.md)** — Full isolated profile directory layout, HTTPS verification flow, pin-check safety on Steam updates, and rollback/uninstall contract.
-- **[UPSTREAM_TML_PR_SPEC.md](./UPSTREAM_TML_PR_SPEC.md)** — Cleanroom upstream pull-request specifications for `tModLoader/tModLoader` (`SparseWorldMapStorage`, `TileData<T>.SetLength` reuse, and streaming `TagIO` proposals).
+- **[UPSTREAM_TML_PR_SPEC.md](./UPSTREAM_TML_PR_SPEC.md)** — Cleanroom upstream pull-request specifications for `tModLoader/tModLoader` (`SparseWorldMapStorage`, `TileData<T>.SetLength` reuse, and streaming `streaming save` proposals).
 
 ---
 
@@ -95,7 +95,7 @@ Terraria and tModLoader are trademarks/property of Re-Logic and the tModLoader t
 
 ### Доктрина «Только ×10»
 - **Все миры DingDong имеют размер ×10 (`28000×7200`) и ТОЛЬКО ×10.** Никаких уменьшенных режимов мира не существует.
-- **DingDong Core Engine — обязательное ядро движка, а не дополнительная надстройка.** Для стабильной работы 72 модов на карте `28000×7200` требуются `SparseWorldMap`, переиспользование `TileData<T>`, потоковый `TagIO` и многопоточный тик.
+- **DingDong Core Engine — обязательное ядро движка, а не дополнительная надстройка.** Для стабильной работы 72 модов на карте `28000×7200` требуются `SparseWorldMap`, переиспользование `TileData<T>`, потоковый `streaming save` и многопоточный тик.
 - **Почему движок вынесен в отдельный репозиторий GitHub, а не в Steam Workshop?** Исключительно ради соблюдения правил Steam Workshop и лицензии Re-Logic: это открытый (MIT) патчер с **0 байт кода Re-Logic**, работающий в изолированной копии `%LOCALAPPDATA%\DingDongEngine\`, чтобы обновления Steam никогда его не перезаписывали и не затрагивали оригинальную папку `tModLoader`.
 
 ### Ключевые гарантии безопасности
