@@ -1,0 +1,16 @@
+{
+  "EnemyLootRandomizer": {
+    "EnemyRandomLootChance": 100,
+    "DetailedEnemyRandomLootChance": 1.0,
+    "RandomEnemyLoot": false
+  },
+  "BossLootRandomizer": {
+    "BossRandomLootChance": 100,
+    "DetailedBossRandomLootChance": 1.0,
+    "RandomBossDrops": false
+  },
+  "ChestLootRandomizer": {
+    "ChestRandomLootChance": 100,
+    "DetailedChestRandomLootChance": 0.0
+  }
+}

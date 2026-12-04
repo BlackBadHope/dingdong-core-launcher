@@ -1,11 +1,13 @@
-name: Build Core Patcher Tool
+name: Build Core & 1-Click Launcher
 on:
   push:
     branches: [ main ]
   pull_request:
     branches: [ main ]
+  workflow_dispatch:
+
 jobs:
-  build-tool:
+  build-core-linux:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -13,3 +15,32 @@ jobs:
         with:
           dotnet-version: '8.0.x'
       - run: dotnet build tool/DingDongCore.csproj -c Release
+      - run: bash -n DingDong-Play-Linux.sh
+
+  build-launcher-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Publish single-file DingDongLauncher-win-x64.exe
+        run: >
+          dotnet publish launcher/DingDongLauncher.csproj -c Release -r win-x64
+          --self-contained true -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true
+          -o dist/win-x64
+      - name: Package ZIP and SHA256SUMS
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist/release | Out-Null
+          Compress-Archive -Path dist/win-x64/DingDongLauncher.exe -DestinationPath dist/release/DingDongLauncher-win-x64.zip -Force
+          Copy-Item DingDong-Play-Linux.sh dist/release/DingDong-Play-Linux.sh -Force
+          Get-FileHash dist/release/DingDongLauncher-win-x64.zip, dist/release/DingDong-Play-Linux.sh -Algorithm SHA256 |
+            ForEach-Object { "$($_.Hash.ToLower())  $([System.IO.Path]::GetFileName($_.Path))" } |
+            Set-Content dist/release/SHA256SUMS.txt -Encoding ascii
+          Get-Content dist/release/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DingDongLauncher-release
+          path: dist/release/*

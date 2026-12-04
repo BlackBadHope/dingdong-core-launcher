@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>DingDongLauncher</AssemblyName>
+    <RootNamespace>DingDongLauncher</RootNamespace>
+    <Version>0.2.0</Version>
+    <Product>DingDong x10 Launcher</Product>
+    <Company>DingDong Contributors</Company>
+    <FileVersion>0.2.0.0</FileVersion>
+    <AssemblyVersion>0.2.0.0</AssemblyVersion>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\tool\DingDongCore.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\rules.json" LogicalName="Kit/rules.json" />
+    <EmbeddedResource Include="..\kit\DingDongCore.Runtime.dll" LogicalName="Kit/runtime/bin/Release/net8.0/DingDongCore.Runtime.dll" />
+    <EmbeddedResource Include="..\modpack\install.txt" LogicalName="Kit/modpack/install.txt" />
+    <EmbeddedResource Include="..\modpack\enabled.json" LogicalName="Kit/modpack/enabled.json" />
+    <EmbeddedResource Include="..\modpack\ModConfigs\*.json" LogicalName="Kit/modpack/ModConfigs/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

@@ -12,7 +12,7 @@ using System.Text;
 
 namespace DingDongCore;
 
-static class Program
+public static class Program
 {
 	public const string ToolVersion = "0.5.0-R5";
 
@@ -53,4 +53,4 @@ static class Program
 	}
 }
 
-sealed class CoreException : Exception { public CoreException(string message) : base(message) { } }
+public sealed class CoreException : Exception { public CoreException(string message) : base(message) { } }

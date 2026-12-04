@@ -9,7 +9,7 @@ namespace DingDongCore;
 
 // Pipeline: pin check -> read (in memory, the input file is never opened for writing) -> rules -> write to the
 // launch folder -> structural self-check against the input -> manifest.
-static class CoreBuild
+public static class CoreBuild
 {
 	public static string Sha256(string path)
 	{
@@ -154,28 +154,29 @@ static class CoreBuild
 		}
 		if (File.Exists(Path.Combine(outDir, "core-diff-unexpected.txt"))) File.Delete(Path.Combine(outDir, "core-diff-unexpected.txt"));
 
-		// 7. optional: make the folder directly launchable (symbolic links to the read-only parts of the game)
+		// 7. optional: make the folder directly launchable (NTFS junctions on Windows without admin/Developer Mode; symlinks on Linux/macOS)
 		var junctions = new List<string>();
 		if (launchable)
 		{
-			foreach (string n in new[] { "Libraries", "Content" })
+			foreach (string n in new[] { "Libraries", "Content", "dotnet", "LaunchUtils" })
 			{
-				string link = Path.Combine(outDir, n);
-				if (Directory.Exists(link)) { junctions.Add(n + " (kept)"); continue; }
 				string target = Path.Combine(steamDir, n);
+				if (!Directory.Exists(target)) continue;
+				string link = Path.Combine(outDir, n);
 				try
 				{
-					Directory.CreateSymbolicLink(link, target);
+					string mode = NtfsJunction.CreateOrReplace(link, target, outDir);
+					junctions.Add($"{n} ({mode})");
 				}
 				catch (Exception ex)
 				{
-					throw new CoreException("cannot create symbolic link " + link + " -> " + target + ": " + ex.Message);
+					throw new CoreException("cannot link " + link + " -> " + target + ": " + ex.Message);
 				}
-				junctions.Add(n);
 			}
+			File.WriteAllText(Path.Combine(outDir, "steam_appid.txt"), "1281930");
 			File.WriteAllText(Path.Combine(outDir, "start-dingdong-core.bat"),
-				"@echo off\r\nrem Ding Dong core: starts the rewritten copy. The ordinary game (Steam) is untouched and remains the rollback.\r\ncd /d \"%~dp0\"\r\n\"" +
-				Path.Combine(steamDir, "dotnet", "dotnet.exe") + "\" tModLoader.dll %*\r\n");
+				"@echo off\r\nrem Ding Dong core: starts the rewritten copy. The ordinary game (Steam) is untouched and remains the rollback.\r\ncd /d \"%~dp0\"\r\nset DOTNET_gcServer=0\r\nset DOTNET_GCConserveMemory=5\r\nset DOTNET_GCRetainVM=0\r\nset SteamAppId=1281930\r\n\"" +
+				Path.Combine(outDir, "dotnet", "dotnet.exe") + "\" tModLoader.dll %*\r\n");
 		}
 
 		var manifest = new

@@ -1,0 +1,8 @@
+{
+  "ParticleLimit": 1500,
+  "FancyBackgroundVisuals": false,
+  "SunkenSeaBackgroundDistortion": false,
+  "ScreenshakePower": 0.5,
+  "WikiStatusMessage": false,
+  "VCMMStatusMessage": false
+}
